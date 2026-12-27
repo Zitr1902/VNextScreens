@@ -1,7 +1,6 @@
 package dev.vnext.screens;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.system.MemoryUtil;
 import org.slf4j.Logger;
@@ -41,7 +40,7 @@ final class Previews {
         volatile long durationMs;
         /** Текстура превью (null — ещё нет или не будет). Только из главного потока. */
         Identifier texture;
-        DynamicTexture dynamic;
+        PixelTexture dynamic;
     }
 
     /** Порядок доступа — старые выкидываются первыми. Только из главного потока. */
@@ -77,7 +76,7 @@ final class Previews {
     }
 
     private static void release(Info info) {
-        if (info.texture != null) Minecraft.getInstance().getTextureManager().release(info.texture);
+        if (info.dynamic != null) info.dynamic.release();
         info.texture = null;
         info.dynamic = null;
     }
@@ -105,12 +104,12 @@ final class Previews {
         Minecraft.getInstance().execute(() -> {
             // пока грузили, ссылку могли выкинуть из кэша
             if (cache.get(url) != info) return;
-            DynamicTexture t = new DynamicTexture(() -> "vnextscreens preview", W, H, false);
-            long ptr = t.getPixels().getPointer();
+            PixelTexture t = new PixelTexture(() -> "vnextscreens preview", W, H);
+            long ptr = t.pixels().getPointer();
             for (int i = 0; i < rgba.length; i++) MemoryUtil.memPutByte(ptr + i, rgba[i]);
             t.upload();
             Identifier id = Identifier.fromNamespaceAndPath("vnextscreens", "preview/" + (counter++));
-            Minecraft.getInstance().getTextureManager().register(id, t);
+            t.register(id);
             info.dynamic = t;
             info.texture = id;
         });

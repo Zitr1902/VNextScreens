@@ -37,9 +37,10 @@ public class VNextScreensClient implements ClientModInitializer {
             else mc.execute(Screens::disconnected);
         });
 
-        LevelRenderEvents.START_MAIN.register(ctx -> Screens.uploadFrames(Minecraft.getInstance()));
+        // кадр в текстуру — здесь же: START_MAIN с 26.4 идёт внутри открытого прохода отрисовки, писать в текстуры там нельзя
         LevelRenderEvents.BEFORE_GIZMOS.register(ctx -> {
             Minecraft mc = Minecraft.getInstance();
+            Screens.uploadFrames(mc);
             if (mc.level != null) Screens.render(ctx.poseStack(), ctx.submitNodeCollector(), mc.gameRenderer.mainCamera());
         });
     }

@@ -1,12 +1,12 @@
 package dev.vnext.screens;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
@@ -124,7 +124,7 @@ final class ControlScreen extends Screen {
     @Override
     public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
         // Enter в поле ссылки — добавить
-        if (url != null && url.isFocused() && (event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || event.key() == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER)) {
+        if (url != null && url.isFocused() && event.isConfirmation()) {
             addUrl();
             return true;
         }
@@ -163,12 +163,13 @@ final class ControlScreen extends Screen {
         page = Math.max(0, Math.min(page, pages - 1));
         for (int i = 0; i < ROWS; i++) {
             int index = page * ROWS + i;
-            remove[i].visible = index < q.size();
+            remove[i].setVisible(index < q.size());
             boolean on = index < q.size() && removeArmed.equals(index + ":" + q.get(index).url())
                     && System.currentTimeMillis() - removeArmedAt < CONFIRM_MS;
             remove[i].setMessage(on ? Component.literal("?").withColor(RED) : Component.literal("✕"));
         }
-        prev.visible = next.visible = pages > 1;
+        prev.setVisible(pages > 1);
+        next.setVisible(pages > 1);
         prev.active = page > 0;
         next.active = page < pages - 1;
     }
@@ -176,10 +177,10 @@ final class ControlScreen extends Screen {
     // ---------- отрисовка ----------
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
         g.fill(left, top, left + W, top + panelH(), 0xE00C0F14);
         g.outline(left, top, W, panelH(), 0xFF2A8558);
-        super.extractRenderState(g, mouseX, mouseY, delta);
+        super.extractRenderState(g);
 
         g.centeredText(font, getTitle().copy().withColor(GREEN), left + W / 2, top + 7, WHITE);
         Screens.State st = Screens.state(id);
@@ -230,7 +231,7 @@ final class ControlScreen extends Screen {
             String sub = fail ? "✗ " + reason(info.reason).getString() : it.by() + (info.durationMs > 0 ? " · " + time(info.durationMs) : "");
             g.text(font, font.plainSubstrByWidth(sub, w), x, y + 11, fail ? RED : DARK);
         }
-        if (prev.visible) {
+        if (prev.isVisible()) {
             int pages = Math.max(1, (q.size() + ROWS - 1) / ROWS);
             g.centeredText(font, (page + 1) + " / " + pages, left + W / 2, rowY(ROWS) + 8, GRAY);
         }
@@ -240,7 +241,7 @@ final class ControlScreen extends Screen {
     private void preview(GuiGraphicsExtractor g, Previews.Info info, int x, int y, int w, int h) {
         g.fill(x, y, x + w, y + h, 0xFF000000);
         if (info != null && info.texture != null) {
-            g.blit(RenderPipelines.GUI_TEXTURED, info.texture, x, y, 0, 0, w, h, Previews.W, Previews.H, Previews.W, Previews.H);
+            g.blit(GuiPipeline.TEXTURED, info.texture, x, y, 0, 0, w, h, Previews.W, Previews.H, Previews.W, Previews.H);
         } else if (info != null) {
             String mark = info.status == Previews.Status.FAIL ? "✗" : "…";
             g.centeredText(font, mark, x + w / 2, y + (h - 8) / 2, info.status == Previews.Status.FAIL ? RED : DARK);

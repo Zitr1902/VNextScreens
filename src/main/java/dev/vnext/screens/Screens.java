@@ -6,7 +6,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
@@ -42,7 +41,7 @@ final class Screens {
         long zeroAtMillis;
         /** Две текстуры по очереди: новый кадр пишется в ту, что сейчас не рисуется. */
         final Identifier[] texIds = new Identifier[2];
-        final DynamicTexture[] textures = new DynamicTexture[2];
+        final PixelTexture[] textures = new PixelTexture[2];
         int shown = -1;          // какая текстура с последним кадром
         Video video;
         /** Перемотка или следующее видео: готовится без звука, пока играет старое, потом подменяет его. */
@@ -186,7 +185,7 @@ final class Screens {
         if (s.next != null) { s.next.stop(); s.next = null; }
         for (int i = 0; i < 2; i++) {
             if (s.textures[i] == null) continue;
-            Minecraft.getInstance().getTextureManager().release(s.texIds[i]);
+            s.textures[i].release();
             s.textures[i] = null;
         }
         s.shown = -1;
@@ -391,10 +390,10 @@ final class Screens {
             try {
                 int i = s.shown == 0 ? 1 : 0;
                 if (s.textures[i] == null) {
-                    s.textures[i] = new DynamicTexture(() -> "vnextscreens " + s.id, Video.W, Video.H, false);
-                    mc.getTextureManager().register(s.texIds[i], s.textures[i]);
+                    s.textures[i] = new PixelTexture(() -> "vnextscreens " + s.id, Video.W, Video.H);
+                    s.textures[i].register(s.texIds[i]);
                 }
-                MemoryUtil.memCopy(MemoryUtil.memAddress(f.pixels()), s.textures[i].getPixels().getPointer(), (long) Video.W * Video.H * 4);
+                MemoryUtil.memCopy(MemoryUtil.memAddress(f.pixels()), s.textures[i].pixels().getPointer(), (long) Video.W * Video.H * 4);
                 s.textures[i].upload();
                 s.shown = i;
             } finally {
@@ -432,15 +431,15 @@ final class Screens {
     }
 
     private static final Identifier BLACK = Identifier.fromNamespaceAndPath("vnextscreens", "screen/black");
-    private static DynamicTexture black;
+    private static PixelTexture black;
 
     /** Чёрная плоскость (текстура 1×1 из одного непрозрачного чёрного пикселя). */
     private static void quadBlack(PoseStack pose, SubmitNodeCollector collector, float[][] q) {
         if (black == null) {
-            black = new DynamicTexture(() -> "vnextscreens black", 1, 1, false);
-            MemoryUtil.memPutInt(black.getPixels().getPointer(), 0xFF000000);   // RGBA: альфа 255
+            black = new PixelTexture(() -> "vnextscreens black", 1, 1);
+            MemoryUtil.memPutInt(black.pixels().getPointer(), 0xFF000000);   // RGBA: альфа 255
             black.upload();
-            Minecraft.getInstance().getTextureManager().register(BLACK, black);
+            black.register(BLACK);
         }
         collector.submitCustomGeometry(pose, RenderTypes.text(BLACK), (p, vc) -> {
             vertex(vc, p, q[0], 0, 0);

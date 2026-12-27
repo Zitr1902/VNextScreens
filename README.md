@@ -2,8 +2,8 @@
 
 **[Русский](#русский) · [English](#english)**
 
-Клиентский мод Fabric для Minecraft **26.2**: видео с картинкой и звуком прямо на экранах в мире сервера VNext.
-A client-side Fabric mod for Minecraft **26.2** that plays video with sound on in-world screens of the VNext server.
+Клиентский мод Fabric для Minecraft **26.4.1**: видео с картинкой и звуком прямо на экранах в мире сервера VNext.
+A client-side Fabric mod for Minecraft **26.4.1** that plays video with sound on in-world screens of the VNext server.
 
 ---
 
@@ -21,7 +21,7 @@ A client-side Fabric mod for Minecraft **26.2** that plays video with sound on i
 
 ### Установка
 
-1. Поставьте [Fabric Loader](https://fabricmc.net/use/) **0.19.0+** для Minecraft **26.2**.
+1. Поставьте [Fabric Loader](https://fabricmc.net/use/) **0.20.0+** для Minecraft **26.4.1**.
 2. Положите в папку `mods` [Fabric API](https://modrinth.com/mod/fabric-api) и `vnextscreens-x.y.z.jar` со страницы [Releases](../../releases).
 3. Зайдите на сервер.
 
@@ -57,7 +57,7 @@ A client-side Fabric mod for Minecraft **26.2** that plays video with sound on i
 
 ### Installation
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) **0.19.0+** for Minecraft **26.2**.
+1. Install [Fabric Loader](https://fabricmc.net/use/) **0.20.0+** for Minecraft **26.4.1**.
 2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and `vnextscreens-x.y.z.jar` from [Releases](../../releases) into your `mods` folder.
 3. Join the server.
 

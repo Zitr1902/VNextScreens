@@ -20,7 +20,7 @@
 
 ### Установка
 
-1. Установите **Fabric Loader** для Minecraft **26.2**.
+1. Установите **Fabric Loader** для Minecraft **26.4.1**.
 2. Положите в папку `mods` этот мод и **Fabric API**.
 3. Зайдите на сервер. Всё!
 
@@ -47,7 +47,7 @@
 
 ### Installation
 
-1. Install **Fabric Loader** for Minecraft **26.2**.
+1. Install **Fabric Loader** for Minecraft **26.4.1**.
 2. Put this mod and **Fabric API** into your `mods` folder.
 3. Join the server. That's it!
 
